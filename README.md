@@ -20,9 +20,13 @@ This section covers the physical design files for KiboyLite.
 
 Schematic diagram: pending.
 
+### PCB Render
+
+![PCB Render](docs/PCB.png)
+
 ### PCB Layout
 
-![PCB Layout](docs/PCB%20Design.jpeg)
+![PCB Layout](docs/PCB%20Layout.png)
 
 ### 3D Render
 
