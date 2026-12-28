@@ -19,6 +19,7 @@
 | **D10**          | PB2 (OC1B)     | OUTPUT    | Red LED                 | `Pins::RED_LED`   |
 | **D11**          | PB3 (OC2A)     | OUTPUT    | Blue LED                | `Pins::BLUE_LED`  |
 | **A0**           | PC0 (ADC0)     | INPUT     | Microphone module (ADC) | `Pins::MIC`       |
+| **D12**          | PB4            | INPUT     | IR module (active LOW)  | `Pins::IR`        |
 | **A4 (SDA)**     | PC4            | I²C       | OLED SDA (I²C data)     | *(Wire default)*  |
 | **A5 (SCL)**     | PC5            | I²C       | OLED SCL (I²C clock)    | *(Wire default)*  |
 | **5V**           | —              | Power     | VCC rail                | —                 |
@@ -143,6 +144,18 @@ Mic Module AO   ──── Arduino A0
 > Most cheap KY-038 / MAX9814 breakout boards have a VCC (5 V), GND, and AO (analog out) pin. Digital output (DO) is not used.
 
 Calibration on game start averages 16 ADC readings, one per frame (~0.3 s, keep quiet). A trigger threshold of **+220 ADC counts** above this baseline is used to detect a sound event (`Mic.cpp`).
+
+---
+
+### 2.7 IR Module (Digital)
+
+Used by the IRHello game. The module's OUT pin goes to **D12** (PCB connector J4) and must be LOW when it detects something, as on common FC-51 obstacle sensors.
+
+```
+IR Module VCC  ──── Arduino 5V
+IR Module GND  ──── Arduino GND
+IR Module OUT  ──── Arduino D12
+```
 
 ---
 

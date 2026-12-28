@@ -19,4 +19,5 @@ namespace Pins {
 
   // Sensors
   constexpr uint8_t MIC = A0;
+  constexpr uint8_t IR = 12; // PCB connector J4. Never drive D8 (as KiBOY did): it is the touch sensor's output.
 }

@@ -17,11 +17,14 @@ extern Game GAME_FROGGER;
 extern Game GAME_TICTACTOE;
 extern Game GAME_BATTLECITY;
 extern Game GAME_RHYTHM;
+extern Game GAME_F1R;
+extern Game GAME_IRHELLO;
+extern Game GAME_MICDICE;
 
 static Game* GAMES[] = {
   &GAME_PONG, &GAME_SNAKE, &GAME_FLAPPY, &GAME_TETRIS,
   &GAME_SPACE, &GAME_FROGGER, &GAME_TICTACTOE, &GAME_BATTLECITY,
-  &GAME_RHYTHM
+  &GAME_RHYTHM, &GAME_F1R, &GAME_IRHELLO, &GAME_MICDICE
 };
 static const uint8_t GAME_COUNT = sizeof(GAMES)/sizeof(GAMES[0]);
 

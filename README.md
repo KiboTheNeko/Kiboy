@@ -22,7 +22,7 @@ SIMAVR=/path/to/simavr test/sim/run.sh     # optional: check all games in the si
 ```
 
 Games run at 61 frames per second on a small real-time kernel, described in [docs/project.md](docs/project.md).
-Three more games (F1Racing, IRHello, MicDice) are on the `Extra-Games` branch.
+This branch adds three games from the original KiBOY: F1Racing, IRHello and MicDice.
 
 ## Hardware Designs
 

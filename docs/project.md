@@ -54,7 +54,7 @@ struct Game {
 ```
 
 ## Feature Set
-The console currently supports 9 fully playable games:
+The console currently supports 12 games:
 1. Pong
 2. Snake
 3. Flappy (Flappy Bird clone)
@@ -64,3 +64,6 @@ The console currently supports 9 fully playable games:
 7. TicTacToe
 8. BattleCity
 9. Rhythm (A rhythm-based game)
+10. F1Racing (LEFT brakes, RIGHT accelerates)
+11. IRHello (greets whatever the IR sensor sees)
+12. MicDice (blow into the microphone to roll)
