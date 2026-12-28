@@ -1,5 +1,5 @@
 // ============================================================
-// KiboyLite — Input & Peripheral Debug Firmware
+// Kiboy — Input & Peripheral Debug Firmware
 // ============================================================
 // Reads all buttons, mic, and tests LEDs/buzzer.
 // Outputs live status to Serial Monitor (115200 baud).
@@ -58,7 +58,7 @@ void setup() {
 
   Serial.println(F(""));
   Serial.println(F("========================================"));
-  Serial.println(F("  KiboyLite  —  Input Debug Monitor"));
+  Serial.println(F("  Kiboy  —  Input Debug Monitor"));
   Serial.println(F("========================================"));
   Serial.println(F("Pins configured (active-HIGH, external pull-down):"));
   for (uint8_t i = 0; i < NUM_BUTTONS; i++) {

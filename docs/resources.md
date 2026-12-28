@@ -1,6 +1,6 @@
-# KiboyLite Resources & Dependencies
+# Kiboy Resources & Dependencies
 
-This file details the libraries, environments, and external resources used to build the KiboyLite project.
+This file details the libraries, environments, and external resources used to build the Kiboy project.
 
 ## Development Environment
 - **Build System**: [PlatformIO](https://platformio.org/)

@@ -1,6 +1,6 @@
 # Documentation
 
-Index of markdown documents related to KiboyLite:
+Index of markdown documents related to Kiboy:
 
 - [wiring.md](wiring.md) - Pin mappings and hardware connections
 - [project.md](project.md) - Core project ideas and roadmap

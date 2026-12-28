@@ -19,7 +19,7 @@ void Menu::begin(const Game* const* games, uint8_t count) {
 }
 
 void Menu::draw() {
-  Display::text(2, 0, F("KiBOYLite"));
+  Display::text(2, 0, F("Kiboy"));
   Display::text(98, 0, F("BEST"));
   
   for (uint8_t i = 0; i < VISIBLE; ++i) {

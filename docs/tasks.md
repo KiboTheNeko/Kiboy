@@ -1,6 +1,6 @@
-# KiboyLite Task Tracker
+# Kiboy Task Tracker
 
-This document tracks the progress of the KiboyLite development, detailing what has been implemented and what remains to be done.
+This document tracks the progress of the Kiboy development, detailing what has been implemented and what remains to be done.
 
 ## Done So Far
 ### Core Architecture

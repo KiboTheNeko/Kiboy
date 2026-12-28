@@ -1,4 +1,4 @@
-# KiboyLite Agent Execution Log
+# Kiboy Agent Execution Log
 
 **Status:** [ ] Pending / [ ] In Progress / [x] Completed / [ ] Blocked
 **Last Updated:** 2026-06-02 18:42:05

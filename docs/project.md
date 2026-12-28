@@ -1,7 +1,7 @@
-# KiboyLite Project Details
+# Kiboy Project Details
 
 ## Overview
-KiboyLite is a retro-style, handheld gaming console based on the Arduino Nano (ATmega328). It features a monochrome OLED display, a simple button interface, and piezospeaker sound, all orchestrated through a lightweight state machine. The console provides a unified menu to select and play various classic minigames.
+Kiboy is a retro-style, handheld gaming console based on the Arduino Nano (ATmega328). It features a monochrome OLED display, a simple button interface, and piezospeaker sound, all orchestrated through a lightweight state machine. The console provides a unified menu to select and play various classic minigames.
 
 ## Hardware Architecture
 - **Microcontroller**: Arduino Nano (ATmega328)

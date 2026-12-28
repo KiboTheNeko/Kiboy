@@ -1,4 +1,4 @@
-# KiboyLite — Wiring & Hardware Reference
+# Kiboy — Wiring & Hardware Reference
 
 > **MCU**: Arduino Nano (ATmega328P)  
 > **Source of truth**: [`src/Pins.h`](../firmware/src/Pins.h) · [`src/Display.cpp`](../firmware/src/Display.cpp) · [`src/Input.cpp`](../firmware/src/Input.cpp) · [`src/Sound.cpp`](../firmware/src/Sound.cpp) · [`src/games/Rhythm.cpp`](../firmware/src/games/Rhythm.cpp)

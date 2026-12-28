@@ -1,10 +1,10 @@
-# KiboyLite
+# Kiboy
 
-Welcome to the KiboyLite project repository! This project follows a standard hardware + software split scheme.
+Welcome to the Kiboy project repository! This project follows a standard hardware + software split scheme.
 
 ## Overview
 
-KiboyLite is an open-source handheld device. This repository contains the firmware source code, hardware design files, and related documentation.
+Kiboy (formerly KiboyLite) is an open-source handheld game console. This repository contains the firmware source code, hardware design files, and related documentation.
 
 ## Repository Structure
 
@@ -28,7 +28,7 @@ Three early demos (F1Racing, IRHello, MicDice) are on the `Extra-Games` branch.
 
 ## Hardware Designs
 
-This section covers the physical design files for KiboyLite.
+This section covers the physical design files for Kiboy.
 
 ### Schematics
 
