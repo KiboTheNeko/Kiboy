@@ -14,15 +14,9 @@ gcc -O2 -w -I"$SIMAVR/simavr" -I"$SIMAVR/simavr/sim" -I"$PARTS" test/sim/kibosim
 TOOLS=~/.platformio/packages/toolchain-atmelavr/bin
 SYMS=$("$TOOLS/avr-nm" -C $ELF)
 addr() { awk -v n="$1" '$3 == n || $3 == n "()" { print $1; exit }' <<<"$SYMS"; }
-buffer=$("$TOOLS/avr-nm" -S $ELF | awk '$2 == "00000200" { print $1; exit }') # the only 512-byte object
-row=$(printf %x $((0x$(addr Display::u8g2) + $("$TOOLS/avr-gcc" -mmcu=atmega328p -DARDUINO=10808 -S -o - -x c - \
-  -I.pio/libdeps/nanoatmega328/U8g2/src/clib <<<'#include <u8g2.h>
-int offset = 4 + __builtin_offsetof(u8g2_t, tile_curr_row);' | awk '/^offset:/ { getline; print $2 }'))))
-
 pids=(); i=0
-for draw in $(sed -n 's/^Game GAME_.*= { *"\([^"]*\)", *[a-z0-9_]*, *[a-z0-9_]*, *\([a-z0-9_]*\).*/\1:\2/p' \
-    $(sed -n '/^extern Game/s/.*\(GAME_[A-Z0-9]*\);/\1/p' src/main.cpp | while read -r g; do grep -l "^Game $g " src/games/*.cpp; done)); do
-  (set -o pipefail; "$BIN/kibosim" $ELF "$(addr "${draw#*:}")" "$buffer" "$row" $i "${1:-5}" | grep -v '^Loaded\|^SSD1306:' | sed "1s/^/$(printf %-11s "${draw%:*}")/") &
+for name in $(sed -n '/GAMES\[\] PROGMEM/,/};/p' src/main.cpp | grep -o 'GAME_[A-Z0-9]*'); do
+  (set -o pipefail; "$BIN/kibosim" $ELF "$(addr renderTask)" "$(addr drawGame)" "$(addr buffer)" $i "${1:-5}" | grep -v '^Loaded\|^SSD1306:' | sed "1s/^/$(printf %-11s "${name#GAME_}")/") &
   pids+=($!); i=$((i+1))
 done
 status=0; for p in "${pids[@]}"; do wait "$p" || status=1; done

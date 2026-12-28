@@ -29,7 +29,7 @@ This file details the libraries, environments, and external resources used to bu
 
 ## Architecture Fix: Rendering & Input Latency (Added 2026-06-02)
 
-> Superseded: a full buffer does not fit in RAM. See "Real-Time Kernel" in [project.md](project.md) for the current design.
+> Superseded, see "Real-Time Kernel" in [project.md](project.md) for the current design.
 
 ### Problem Context
 1. **Low FPS:** U8g2 `_1_` (Page Buffer) mode executes the `draw()` loop 8 times per frame.

@@ -3,8 +3,7 @@
 #include "Game.h"
 
 namespace Menu {
-  void begin(Game** games, uint8_t count);
-  void update();
+  void begin(const Game* const* games, uint8_t count); // list in flash
   void draw();
   void moveUp();
   void moveDown();

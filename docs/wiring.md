@@ -30,8 +30,8 @@
 
 ### 2.1 OLED Display — SSD1306 128×64 (I²C)
 
-The display is driven by the **U8g2** library using hardware I²C.  
-U8g2 does the drawing into a half-screen buffer (512 bytes of RAM). `Display.cpp` has its own 400 kHz I²C code that sends only the 8×8 tiles that changed. The reset pin is unused.
+The display is set up by the **U8g2** library and driven over hardware I²C.  
+`Display.cpp` draws into a full-screen buffer (1 KB of RAM) and has its own 400 kHz I²C code that sends only the 8×8 tiles that changed. The reset pin is unused.
 
 | OLED Pin | Connects To          | Notes                                 |
 |----------|----------------------|---------------------------------------|
@@ -98,7 +98,7 @@ digitalWrite(Pins::BUZZER, LOW);
 
 ### 2.4 Red LED
 
-Driven digitally HIGH/LOW on **D10**. Flashes on button-A press in the Rhythm game.
+Driven digitally HIGH/LOW on **D10**. Flashes on a missed note in the Rhythm game.
 
 ```
 Arduino D10 ──[220 Ω]──── LED (+) ──── LED (–) ──── GND
@@ -115,7 +115,7 @@ Arduino D10 ──[220 Ω]──── LED (+) ──── LED (–) ───�
 
 ### 2.5 Blue LED
 
-Driven digitally HIGH/LOW on **D11**. No game uses it yet.
+Driven digitally HIGH/LOW on **D11**. Flashes on a hit note in the Rhythm game.
 
 ```
 Arduino D11 ──[220 Ω]──── LED (+) ──── LED (–) ──── GND
@@ -210,7 +210,7 @@ Calibration on game start averages 16 ADC readings, one per frame (~0.3 s, keep 
 ## 6. Notes for Hardware Assembly
 
 1. **Button wiring**: All buttons are wired active-HIGH with external 10 kΩ pull-down resistors. Do **not** use `INPUT_PULLUP` — the firmware uses `INPUT` mode.
-2. **OLED I²C address**: The firmware uses `0x3C`. For a module set to `0x3D` (`SA0` pad/jumper), call `u8g2.setI2CAddress(0x7A)` before `u8g2.begin()` in `Display.cpp`.
+2. **OLED I²C address**: The firmware uses `0x3C`. For a module set to `0x3D` (`SA0` pad/jumper), call `u8x8_SetI2CAddress(&panel, 0x7A)` before `u8x8_InitDisplay()` in `Display.cpp`.
 3. **Buzzer type**: Use a **passive** piezo buzzer (no built-in oscillator). Active buzzers will not produce variable tones.
 4. **LED polarity**: Connect the longer leg (anode/+) to the resistor side, shorter leg (cathode/–) to GND.
 5. **Microphone module**: The module's digital output (DO) is unused; connect only the analog output (AO) to A0.

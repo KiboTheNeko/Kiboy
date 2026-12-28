@@ -31,13 +31,13 @@ This document tracks the progress of the KiboyLite development, detailing what h
 - [x] Games are running too slow, low fps *(18-23 fps -> 61 fps, simulated)*
 
 ### System & Framework
-- [ ] **EEPROM Integration**: Implement high score saving directly into the ATmega328's EEPROM so scores persist across reboots.
+- [x] **EEPROM Integration**: Implement high score saving directly into the ATmega328's EEPROM so scores persist across reboots.
 - [ ] **Volume Control**: Add a settings menu or a hotkey combination to mute or adjust the buzzer volume.
 - [ ] **Battery Monitoring**: If running on battery, read the voltage via an analog pin and display a battery icon in the menu.
 - [ ] **LED Integration**: Map game events (e.g., getting hit, scoring a point) to the Red and Blue LEDs (Pins 10, 11).
-- [ ] **Microphone Input**: Implement a mechanic using the Mic sensor on A0 (e.g., blow into the mic to start a game or influence gameplay).
+- [x] **Microphone Input** *(Rhythm)*: Implement a mechanic using the Mic sensor on A0 (e.g., blow into the mic to start a game or influence gameplay).
 
 ### Game Improvements
-- [ ] **Pause functionality**: Allow games to be paused using a specific button combination without exiting to the main menu.
-- [ ] **Global High Score UI**: Create a dedicated screen in the main menu to view high scores for all games.
+- [x] **Pause functionality**: Allow games to be paused using a specific button combination without exiting to the main menu.
+- [x] **Global High Score UI** *(in the menu list)*: Create a dedicated screen in the main menu to view high scores for all games.
 - [x] **Code Optimization**: Audit `U8g2` rendering loops in individual games to ensure a consistent frame rate.

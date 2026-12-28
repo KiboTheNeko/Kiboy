@@ -47,9 +47,13 @@ Measured with `firmware/test/sim/run.sh` (simavr, ATmega328P at 16 MHz, SSD1306 
 | Flash | 18788 bytes | 13170 bytes |
 | Static RAM | 1562 bytes | 1498 bytes |
 
+## Phase 4 — Complete Games (2026-12-28)
+All 9 games have full rules, scoring, rising difficulty, sound, pause and saved high scores.
+Flash 23102 of 30720 bytes (75%), static RAM 1700 of 2048 bytes (83%). The deepest stack seen in the simulator is about 100 bytes, which leaves about 250 bytes free. Not yet flashed to hardware.
+
 ## Errors & Blockers Encountered
 - **T2 Note:** `resources.md` mentioned an extra `}` in `Display::begin()`, but the current code has no syntax error. Skipped fix — no action needed.
 - **⚠️ RESOLVED — T7 RAM OVERFLOW:** `_F_` mode used 1024-byte framebuffer causing 113.8% RAM usage. Resolved by switching to `_2_` (two-page, 256-byte buffer) in Phase 2.
 
 ## Resume Point
-Phase 3 complete in simulation. Next step: flash and test on hardware.
+Phase 4 complete in simulation. Next step: flash and test on hardware.
