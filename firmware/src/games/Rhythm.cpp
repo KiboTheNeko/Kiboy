@@ -1,6 +1,7 @@
 #include "../Game.h"
 #include "../Display.h"
 #include "../Input.h"
+#include "../Mic.h"
 #include "../Pins.h"
 #include <Arduino.h>
 
@@ -10,34 +11,14 @@ static uint8_t score = 0;
 
 // Non-blocking LED timing
 static unsigned long redLedOnTime = 0;
-static unsigned long blueLedOnTime = 0;
 static const unsigned long LED_DURATION = 30;
-
-static uint16_t micBaseline = 0;
-
-static void calibrateMic() {
-  uint32_t sum = 0;
-  for (uint8_t i = 0; i < 16; ++i) {
-    sum += analogRead(Pins::MIC);
-    delay(2);
-  }
-  micBaseline = sum / 16;
-}
-
-static bool isBlow() {
-  uint16_t v = analogRead(Pins::MIC);
-  return v > (micBaseline + 220);
-}
 
 static void r_init() { 
   tick = millis(); 
   beat = 0; 
   score = 0;
   redLedOnTime = 0;
-  blueLedOnTime = 0;
-  digitalWrite(Pins::RED_LED, LOW);
-  digitalWrite(Pins::BLUE_LED, LOW);
-  calibrateMic();
+  Mic::begin();
 }
 
 static void r_update() {
@@ -55,24 +36,14 @@ static void r_update() {
     redLedOnTime = 0;
   }
   
-  // non-blocking LED handling for BLUE
-  if (Input::pressed(Input::Button::B)) {
-    digitalWrite(Pins::BLUE_LED, HIGH);
-    blueLedOnTime = now;
-  }
-  if (blueLedOnTime && (now - blueLedOnTime > LED_DURATION)) {
-    digitalWrite(Pins::BLUE_LED, LOW);
-    blueLedOnTime = 0;
-  }
-  
-  if (isBlow()) score++;
+  if (Mic::blow()) score++;
 }
 
 static void r_draw() {
-  Display::u8g2.setFont(u8g2_font_6x10_tr);
-  char buf[16];
-  sprintf(buf, "Beat:%d Score:%d", beat, score);
-  Display::u8g2.drawStr(2, 12, buf);
+  uint8_t x = Display::text(2, 1, "Beat:");
+  x = Display::number(x, 1, beat);
+  x = Display::text(x, 1, " Score:");
+  Display::number(x, 1, score);
   Display::u8g2.drawBox(10, 24, (score%10)*10, 8);
 }
 

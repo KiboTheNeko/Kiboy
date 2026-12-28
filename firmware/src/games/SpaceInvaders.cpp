@@ -9,10 +9,10 @@ static uint8_t bulletY = 0;
 static void space_init() { shipX = 60; bulletX = 255; }
 
 static void space_update() {
-  if (Input::down(Input::Button::LEFT) && shipX >= 2) shipX -= 2;
-  if (Input::down(Input::Button::RIGHT) && shipX <= 118) shipX += 2;
+  if (Input::down(Input::Button::LEFT) && shipX > 0) shipX--;
+  if (Input::down(Input::Button::RIGHT) && shipX < 116) shipX++;
   if (Input::pressed(Input::Button::A)) { bulletX = shipX+3; bulletY = 48; }
-  if (bulletX < 200) bulletY -= 4;
+  if (bulletX < 200) bulletY -= 2;
   if (bulletY > 63) bulletX = 255;
 }
 

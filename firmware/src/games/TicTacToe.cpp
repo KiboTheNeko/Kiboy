@@ -33,7 +33,11 @@ static void ttt_draw() {
   // marks
   for (uint8_t y=0;y<3;y++) for (uint8_t x=0;x<3;x++) {
     uint8_t v = grid[y*3 + x];
-    if (v) Display::u8g2.drawStr(20 + x*29 + 10, 8 + y*16 + 12, "X");
+    if (v) {
+      uint8_t px = 20 + x*29 + 10, py = 8 + y*16 + 4;
+      Display::u8g2.drawLine(px, py, px + 8, py + 8);
+      Display::u8g2.drawLine(px + 8, py, px, py + 8);
+    }
   }
 }
 

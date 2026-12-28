@@ -20,26 +20,17 @@ void Menu::update() {
 }
 
 void Menu::draw() {
-  Display::u8g2.setFont(u8g2_font_6x10_tr);
-  Display::u8g2.drawStr(2, 10, "KiBOYLite Menu");
+  Display::text(2, 0, "KiBOYLite Menu");
   
   for (uint8_t i = 0; i < VISIBLE; ++i) {
     uint8_t idx = top + i;
     if (idx >= gameCount) break;
-    const char* name = gamesList[idx]->name;
-    uint8_t y = 20 + i*10;
-    if (idx == sel) {
-      Display::u8g2.drawBox(2, y-8, 124, 10);
-      Display::u8g2.setDrawColor(0);
-      Display::u8g2.drawStr(6, y, name);
-      Display::u8g2.setDrawColor(1);
-    } else {
-      Display::u8g2.drawStr(6, y, name);
-    }
+    uint8_t row = 2 + i;
+    if (idx == sel) Display::u8g2.drawBox(0, row*8, 128, 8);
+    Display::text(6, row, gamesList[idx]->name, idx == sel);
   }
   
-  Display::u8g2.setFont(u8g2_font_4x6_tr);
-  Display::u8g2.drawStr(2, 62, "UP/DOWN A=SELECT B=BACK");
+  Display::text(2, 7, "UP/DOWN A=SEL B=BACK");
 }
 
 void Menu::moveUp() {

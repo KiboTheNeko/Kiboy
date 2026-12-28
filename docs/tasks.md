@@ -27,8 +27,8 @@ This document tracks the progress of the KiboyLite development, detailing what h
 - [x] Finding bugs and problems
 - [ ] Troubleshooting
 ## What Problems I found that hasn't been address
-- [ ] Too much input delay
-- [ ] Games are running too slow, low fps
+- [x] Too much input delay *(95 ms -> 17 ms from press to screen, simulated)*
+- [x] Games are running too slow, low fps *(18-23 fps -> 61 fps, simulated)*
 
 ### System & Framework
 - [ ] **EEPROM Integration**: Implement high score saving directly into the ATmega328's EEPROM so scores persist across reboots.
@@ -40,4 +40,4 @@ This document tracks the progress of the KiboyLite development, detailing what h
 ### Game Improvements
 - [ ] **Pause functionality**: Allow games to be paused using a specific button combination without exiting to the main menu.
 - [ ] **Global High Score UI**: Create a dedicated screen in the main menu to view high scores for all games.
-- [ ] **Code Optimization**: Audit `U8g2` rendering loops in individual games to ensure a consistent frame rate.
+- [x] **Code Optimization**: Audit `U8g2` rendering loops in individual games to ensure a consistent frame rate.

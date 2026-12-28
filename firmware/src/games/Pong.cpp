@@ -18,16 +18,20 @@ static void pong_init() {
 static void pong_update() {
   if (Input::down(Input::Button::UP) && leftY > 0) leftY--;
   if (Input::down(Input::Button::DOWN) && leftY < 48) leftY++;
-  // simple AI for right paddle
-  if (ballY < rightY) rightY--;
-  else if (ballY > rightY) rightY++;
+  // simple AI for right paddle: rests every 4th step, otherwise it could never miss
+  static uint8_t step;
+  if (++step & 3) {
+    if (ballY < rightY + 7 && rightY > 0) rightY--;
+    else if (ballY > rightY + 7 && rightY < 48) rightY++;
+  }
   ballX += vx; ballY += vy;
-  if (ballY < 2 || ballY > 62) vy = -vy;
+  if (ballY <= 0) vy = 1;
+  if (ballY >= 62) vy = -1;
   // collisions
-  if (ballX <= 8 && ballY >= leftY && ballY <= leftY+16) vx = -vx;
-  if (ballX >= 120 && ballY >= rightY && ballY <= rightY+16) vx = -vx;
-  if (ballX < 0) { scoreR++; ballX = 64; }
-  if (ballX > 127) { scoreL++; ballX = 64; }
+  if (ballX == 6 && ballY + 1 >= leftY && ballY < leftY + 16) vx = 1;
+  if (ballX == 120 && ballY + 1 >= rightY && ballY < rightY + 16) vx = -1;
+  if (ballX <= 0) { scoreR++; ballX = 64; }
+  if (ballX >= 126) { scoreL++; ballX = 64; }
 }
 
 static void pong_draw() {
@@ -35,10 +39,9 @@ static void pong_draw() {
   Display::u8g2.drawBox(2, leftY, 4, 16);
   Display::u8g2.drawBox(122, rightY, 4, 16);
   Display::u8g2.drawBox(ballX, ballY, 2, 2);
-  Display::u8g2.setFont(u8g2_font_6x10_tr);
-  char buf[8];
-  sprintf(buf, "%d:%d", scoreL, scoreR);
-  Display::u8g2.drawStr(56, 10, buf);
+  uint8_t x = Display::number(56, 0, scoreL);
+  x = Display::text(x, 0, ":");
+  Display::number(x, 0, scoreR);
 }
 
 Game GAME_PONG = { "Pong", pong_init, pong_update, pong_draw };

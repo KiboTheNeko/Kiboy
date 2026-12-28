@@ -12,6 +12,18 @@ KiboyLite is an open-source handheld device. This repository contains the firmwa
 - `hardware/` - Schematics, PCBs, and 3D enclosure files.
 - `docs/` - General project documentation, wiring guides, and developer notes.
 
+## Building the Firmware
+
+```bash
+cd firmware
+pio run                                    # build
+pio run -t upload                          # flash the Arduino Nano
+SIMAVR=/path/to/simavr test/sim/run.sh     # optional: check all games in the simulator
+```
+
+Games run at 61 frames per second on a small real-time kernel, described in [docs/project.md](docs/project.md).
+Three more games (F1Racing, IRHello, MicDice) are on the `Extra-Games` branch.
+
 ## Hardware Designs
 
 This section covers the physical design files for KiboyLite.

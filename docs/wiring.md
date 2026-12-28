@@ -1,7 +1,7 @@
 # KiboyLite — Wiring & Hardware Reference
 
 > **MCU**: Arduino Nano (ATmega328P)  
-> **Source of truth**: [`src/Pins.h`](src/Pins.h) · [`src/Display.cpp`](src/Display.cpp) · [`src/Input.cpp`](src/Input.cpp) · [`src/Sound.cpp`](src/Sound.cpp) · [`src/games/Rhythm.cpp`](src/games/Rhythm.cpp)
+> **Source of truth**: [`src/Pins.h`](../firmware/src/Pins.h) · [`src/Display.cpp`](../firmware/src/Display.cpp) · [`src/Input.cpp`](../firmware/src/Input.cpp) · [`src/Sound.cpp`](../firmware/src/Sound.cpp) · [`src/games/Rhythm.cpp`](../firmware/src/games/Rhythm.cpp)
 
 ---
 
@@ -31,11 +31,7 @@
 ### 2.1 OLED Display — SSD1306 128×64 (I²C)
 
 The display is driven by the **U8g2** library using hardware I²C.  
-Constructor used in `Display.cpp`:
-```cpp
-U8G2_SSD1306_128X64_NONAME_2_HW_I2C Display::u8g2(U8G2_R0, U8X8_PIN_NONE);
-```
-The `_2_` suffix means **2-page buffer mode** (~128 bytes RAM). The reset pin is unused (`U8X8_PIN_NONE`).
+U8g2 does the drawing into a half-screen buffer (512 bytes of RAM). `Display.cpp` has its own 400 kHz I²C code that sends only the 8×8 tiles that changed. The reset pin is unused.
 
 | OLED Pin | Connects To          | Notes                                 |
 |----------|----------------------|---------------------------------------|
@@ -67,7 +63,7 @@ Arduino Pin (D2–D7)
 When the button is **open** → pin reads LOW (0).  
 When the button is **pressed** → pin reads HIGH (1).
 
-Software debounce: 30 ms edge-filter in `Input::update()`.
+Software debounce: the 1 kHz kernel tick accepts a change after ~8 ms of stable level (`Input::tick()`).
 
 | Button | Arduino Pin | Pull-down Resistor | 5 V leg |
 |--------|-------------|--------------------|---------|
@@ -82,7 +78,7 @@ Software debounce: 30 ms edge-filter in `Input::update()`.
 
 ### 2.3 Piezo Buzzer
 
-The buzzer is driven by Arduino's `tone()` function on **D9** (Timer 1 / OC1A).
+The buzzer is driven by Timer 1 directly on **D9** (OC1A). Do not use Arduino's `Servo` library or `analogWrite()` on D9/D10, they need the same timer.
 
 ```
 Arduino D9 ──[100 Ω]──┬── Buzzer (+)
@@ -119,7 +115,7 @@ Arduino D10 ──[220 Ω]──── LED (+) ──── LED (–) ───�
 
 ### 2.5 Blue LED
 
-Driven digitally HIGH/LOW on **D11**. Flashes on button-B press in the Rhythm game.
+Driven digitally HIGH/LOW on **D11**. No game uses it yet.
 
 ```
 Arduino D11 ──[220 Ω]──── LED (+) ──── LED (–) ──── GND
@@ -146,7 +142,7 @@ Mic Module AO   ──── Arduino A0
 
 > Most cheap KY-038 / MAX9814 breakout boards have a VCC (5 V), GND, and AO (analog out) pin. Digital output (DO) is not used.
 
-Calibration on game start averages 16 ADC readings spaced 2 ms apart to compute `micBaseline`. A trigger threshold of **+220 ADC counts** above baseline is used to detect a sound event.
+Calibration on game start averages 16 ADC readings, one per frame (~0.3 s, keep quiet). A trigger threshold of **+220 ADC counts** above this baseline is used to detect a sound event (`Mic.cpp`).
 
 ---
 
@@ -170,18 +166,12 @@ Calibration on game start averages 16 ADC readings spaced 2 ms apart to compute 
                    └────────────────────┘
 
   VCC Rail ──┬──────────────────────────── OLED VCC
-             ├── [10kΩ] ──┬── D2 (BTN_UP)
-             │            └── Button UP ──── GND
-             ├── [10kΩ] ──┬── D3 (BTN_DOWN)
-             │            └── Button DOWN ── GND
-             ├── [10kΩ] ──┬── D4 (BTN_LEFT)
-             │            └── Button LEFT ── GND
-             ├── [10kΩ] ──┬── D5 (BTN_RIGHT)
-             │            └── Button RIGHT ─ GND
-             ├── [10kΩ] ──┬── D6 (BTN_A)
-             │            └── Button A ───── GND
-             └── [10kΩ] ──┬── D7 (BTN_B)
-                          └── Button B ───── GND
+             ├── Button UP ──────── D2 ── [10kΩ] ── GND
+             ├── Button DOWN ────── D3 ── [10kΩ] ── GND
+             ├── Button LEFT ────── D4 ── [10kΩ] ── GND
+             ├── Button RIGHT ───── D5 ── [10kΩ] ── GND
+             ├── Button A ───────── D6 ── [10kΩ] ── GND
+             └── Button B ───────── D7 ── [10kΩ] ── GND
 
   D9  ──[100Ω]──── Buzzer (+) ──── GND
   D10 ──[220Ω]──── Red LED (+) ─── Red LED (–) ─── GND
@@ -220,9 +210,9 @@ Calibration on game start averages 16 ADC readings spaced 2 ms apart to compute 
 ## 6. Notes for Hardware Assembly
 
 1. **Button wiring**: All buttons are wired active-HIGH with external 10 kΩ pull-down resistors. Do **not** use `INPUT_PULLUP` — the firmware uses `INPUT` mode.
-2. **OLED I²C address**: The U8g2 constructor auto-scans. Default I²C address for SSD1306 is `0x3C` (or `0x3D` depending on the module's `SA0` pad/jumper).
-3. **Buzzer type**: Use a **passive** piezo buzzer (no built-in oscillator). Active buzzers will not produce variable tones with `tone()`.
+2. **OLED I²C address**: The firmware uses `0x3C`. For a module set to `0x3D` (`SA0` pad/jumper), call `u8g2.setI2CAddress(0x7A)` before `u8g2.begin()` in `Display.cpp`.
+3. **Buzzer type**: Use a **passive** piezo buzzer (no built-in oscillator). Active buzzers will not produce variable tones.
 4. **LED polarity**: Connect the longer leg (anode/+) to the resistor side, shorter leg (cathode/–) to GND.
 5. **Microphone module**: The module's digital output (DO) is unused; connect only the analog output (AO) to A0.
-6. **Serial monitor**: The firmware initialises `Serial.begin(115200)` for debugging. Match this baud rate in your terminal.
+6. **Serial monitor**: Only the debug firmware (`archive/inputdebug.cpp`) uses the serial port, at 115200 baud. The game firmware leaves it off to save RAM.
 7. **Upload**: Uses `/dev/ttyUSB0` at 115200 baud via `platformio.ini`. Adjust the port for your OS if needed.

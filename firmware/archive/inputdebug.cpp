@@ -4,8 +4,8 @@
 // Reads all buttons, mic, and tests LEDs/buzzer.
 // Outputs live status to Serial Monitor (115200 baud).
 //
-// To restore the real firmware, copy firmware.cpp back over
-// main.cpp and rebuild.
+// To use it, copy this file over src/main.cpp and rebuild.
+// To restore the real firmware: git checkout src/main.cpp
 // ============================================================
 
 #include <Arduino.h>

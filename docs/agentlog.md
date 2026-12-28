@@ -37,9 +37,19 @@ Program:   18750 bytes (57.2% Full)   ✅
 Data:       2330 bytes (113.8% Full)   ❌ OVER LIMIT
 ```
 
+## Phase 3 — Real-Time Kernel (2026-12-28)
+Measured with `firmware/test/sim/run.sh` (simavr, ATmega328P at 16 MHz, SSD1306 at 400 kHz). Not yet flashed to hardware.
+
+| | Before | After |
+|---|---|---|
+| Frame rate | 18-23 fps | 61 fps in every game |
+| Menu press to screen | 95 ms, worst 133 ms | 17 ms, worst 26 ms |
+| Flash | 18788 bytes | 13170 bytes |
+| Static RAM | 1562 bytes | 1498 bytes |
+
 ## Errors & Blockers Encountered
 - **T2 Note:** `resources.md` mentioned an extra `}` in `Display::begin()`, but the current code has no syntax error. Skipped fix — no action needed.
 - **⚠️ RESOLVED — T7 RAM OVERFLOW:** `_F_` mode used 1024-byte framebuffer causing 113.8% RAM usage. Resolved by switching to `_2_` (two-page, 256-byte buffer) in Phase 2.
 
 ## Resume Point
-All tasks complete. Firmware ready for hardware flash.
+Phase 3 complete in simulation. Next step: flash and test on hardware.

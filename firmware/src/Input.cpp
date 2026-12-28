@@ -1,50 +1,46 @@
 #include "Input.h"
 #include "Pins.h"
+#include <util/atomic.h>
 
-static uint8_t pinMap[Input::COUNT] = {
-  Pins::UP, Pins::DOWN, Pins::LEFT, Pins::RIGHT, Pins::A, Pins::B
-};
+static_assert(Pins::UP == 2 && Pins::DOWN == 3 && Pins::LEFT == 4 &&
+              Pins::RIGHT == 5 && Pins::A == 6 && Pins::B == 7,
+              "Input::tick() reads all buttons at once from PD2..PD7");
 
-static uint8_t lastState = 0;
-static uint8_t curState = 0;
-static uint8_t latched = 0;
-static unsigned long lastDebounceTime[Input::COUNT];
+static volatile uint8_t stable = 0; // debounced state, one bit per button
+static volatile uint8_t edges = 0;  // presses not yet taken by update()
+static uint8_t held = 0;
+static uint8_t fresh = 0;
 
 void Input::begin() {
-  for (uint8_t i = 0; i < Input::COUNT; ++i) {
-    pinMode(pinMap[i], INPUT); // external pull-down assumed
-    lastDebounceTime[i] = 0;
-  }
-  lastState = 0;
-  curState = 0;
-  latched = 0;
+  DDRD &= ~0xFC; // inputs, external pull-downs
+  PORTD &= ~0xFC;
+}
+
+// A button changes state after 4 equal samples 2 ticks apart (~8 ms).
+void Input::tick() {
+  static uint8_t skip, c0, c1; // c1:c0 is a 2-bit counter per button
+  if (++skip & 1) return;
+  uint8_t diff = (PIND >> 2) ^ stable;
+  c1 = (c1 ^ c0) & diff;
+  c0 = ~c0 & diff;
+  uint8_t flipped = diff & ~(c0 | c1);
+  uint8_t now = stable ^ flipped;
+  stable = now;
+  edges |= flipped & now;
 }
 
 void Input::update() {
-  for (uint8_t i = 0; i < Input::COUNT; ++i) {
-    bool v = digitalRead(pinMap[i]);
-    if (v) curState |= (1<<i); else curState &= ~(1<<i);
-    if ((curState & (1<<i)) && !(lastState & (1<<i))) {
-      // edge press
-      unsigned long t = millis();
-      if (t - lastDebounceTime[i] > 30) { // debounce
-        latched |= (1<<i);
-        lastDebounceTime[i] = t;
-      }
-    }
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    fresh = edges;
+    edges = 0;
+    held = stable;
   }
-  lastState = curState;
 }
 
 bool Input::pressed(Button b) {
-  uint8_t mask = (1<<b);
-  if (latched & mask) {
-    latched &= ~mask;
-    return true;
-  }
-  return false;
+  return fresh & (1 << b);
 }
 
 bool Input::down(Button b) {
-  return (curState & (1<<b)) != 0;
+  return held & (1 << b);
 }

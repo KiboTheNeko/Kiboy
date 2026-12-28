@@ -1,158 +1,81 @@
-// ============================================================
-// KiboyLite — Input & Peripheral Debug Firmware
-// ============================================================
-// Reads all buttons, mic, and tests LEDs/buzzer.
-// Outputs live status to Serial Monitor (115200 baud).
-//
-// To restore the real firmware, copy firmware.cpp back over
-// main.cpp and rebuild.
-// ============================================================
-
 #include <Arduino.h>
 #include "Pins.h"
+#include "Kernel.h"
+#include "Display.h"
+#include "Input.h"
+#include "Sound.h"
+#include "Menu.h"
+#include "Game.h"
 
-// Button labels matching pin order
-struct ButtonInfo {
-  uint8_t pin;
-  const char* name;
+// External game instances
+extern Game GAME_PONG;
+extern Game GAME_SNAKE;
+extern Game GAME_FLAPPY;
+extern Game GAME_TETRIS;
+extern Game GAME_SPACE;
+extern Game GAME_FROGGER;
+extern Game GAME_TICTACTOE;
+extern Game GAME_BATTLECITY;
+extern Game GAME_RHYTHM;
+
+static Game* GAMES[] = {
+  &GAME_PONG, &GAME_SNAKE, &GAME_FLAPPY, &GAME_TETRIS,
+  &GAME_SPACE, &GAME_FROGGER, &GAME_TICTACTOE, &GAME_BATTLECITY,
+  &GAME_RHYTHM
 };
+static const uint8_t GAME_COUNT = sizeof(GAMES)/sizeof(GAMES[0]);
 
-static const ButtonInfo buttons[] = {
-  { Pins::UP,    "UP   " },
-  { Pins::DOWN,  "DOWN " },
-  { Pins::LEFT,  "LEFT " },
-  { Pins::RIGHT, "RIGHT" },
-  { Pins::A,     "A    " },
-  { Pins::B,     "B    " },
+static Game* currentGame = nullptr; // nullptr = menu
+
+static void menuStep() {
+  if (Input::pressed(Input::Button::UP)) {
+    Menu::moveUp();
+    Sound::beep(1000, 40);
+  }
+  if (Input::pressed(Input::Button::DOWN)) {
+    Menu::moveDown();
+    Sound::beep(1200, 40);
+  }
+  if (Input::pressed(Input::Button::A)) {
+    currentGame = GAMES[Menu::selected()];
+    srand(micros()); // the moment of the press is the random seed
+    currentGame->init();
+    Sound::beep(1500, 60);
+  }
+  Menu::update();
+}
+
+static void logicTask() {
+  Input::update();
+  if (!currentGame) {
+    menuStep();
+  } else if (Input::pressed(Input::Button::B)) {
+    currentGame = nullptr;
+    digitalWrite(Pins::RED_LED, LOW); // the game can no longer turn them off
+    digitalWrite(Pins::BLUE_LED, LOW);
+  } else {
+    currentGame->update();
+  }
+}
+
+static void renderTask() {
+  Display::render(currentGame ? currentGame->draw : Menu::draw);
+}
+
+// Highest priority first
+static Kernel::Task TASKS[] = {
+  { logicTask,  Kernel::FRAME_TICKS, 0 },
+  { renderTask, Kernel::FRAME_TICKS, 0 },
 };
-static const uint8_t NUM_BUTTONS = sizeof(buttons) / sizeof(buttons[0]);
-
-// Track previous button states for edge detection
-static bool prevState[NUM_BUTTONS];
-
-// Print interval (ms) for continuous status line
-static const unsigned long PRINT_INTERVAL = 200;
-static unsigned long lastPrint = 0;
-
-// Buzzer test: short beep on any new press
-static unsigned long buzzerOffTime = 0;
 
 void setup() {
-  Serial.begin(115200);
-  while (!Serial) { ; } // wait for serial on USB-native boards (safe no-op on Nano)
-
-  // Configure button pins as INPUT (external pull-down)
-  for (uint8_t i = 0; i < NUM_BUTTONS; i++) {
-    pinMode(buttons[i].pin, INPUT);
-    prevState[i] = false;
-  }
-
-  // Configure outputs
-  pinMode(Pins::BUZZER,   OUTPUT);
-  pinMode(Pins::RED_LED,  OUTPUT);
-  pinMode(Pins::BLUE_LED, OUTPUT);
-
-  digitalWrite(Pins::BUZZER,   LOW);
-  digitalWrite(Pins::RED_LED,  LOW);
-  digitalWrite(Pins::BLUE_LED, LOW);
-
-  Serial.println(F(""));
-  Serial.println(F("========================================"));
-  Serial.println(F("  KiboyLite  —  Input Debug Monitor"));
-  Serial.println(F("========================================"));
-  Serial.println(F("Pins configured (active-HIGH, external pull-down):"));
-  for (uint8_t i = 0; i < NUM_BUTTONS; i++) {
-    Serial.print(F("  "));
-    Serial.print(buttons[i].name);
-    Serial.print(F(" -> D"));
-    Serial.println(buttons[i].pin);
-  }
-  Serial.print(F("  BUZZER  -> D")); Serial.println(Pins::BUZZER);
-  Serial.print(F("  RED_LED -> D")); Serial.println(Pins::RED_LED);
-  Serial.print(F("  BLU_LED -> D")); Serial.println(Pins::BLUE_LED);
-  Serial.print(F("  MIC     -> A")); Serial.println(Pins::MIC - A0);
-  Serial.println(F("----------------------------------------"));
-  Serial.println(F("Press any button to test. Status prints every 200ms."));
-  Serial.println(F("LEDs mirror: RED = A held, BLUE = B held."));
-  Serial.println(F("Buzzer beeps on any new button press."));
-  Serial.println(F("========================================"));
-  Serial.println();
+  Display::begin();
+  Input::begin();
+  Sound::begin();
+  Menu::begin(GAMES, GAME_COUNT);
+  Kernel::begin();
 }
 
 void loop() {
-  unsigned long now = millis();
-
-  // --- Read all button states ---
-  bool curState[NUM_BUTTONS];
-  for (uint8_t i = 0; i < NUM_BUTTONS; i++) {
-    curState[i] = digitalRead(buttons[i].pin);
-  }
-
-  // --- Edge detection: log individual presses ---
-  bool anyNewPress = false;
-  for (uint8_t i = 0; i < NUM_BUTTONS; i++) {
-    if (curState[i] && !prevState[i]) {
-      // Rising edge — new press
-      Serial.print(F("[PRESS]  "));
-      Serial.print(buttons[i].name);
-      Serial.print(F("  (D"));
-      Serial.print(buttons[i].pin);
-      Serial.print(F(")  @ "));
-      Serial.print(now);
-      Serial.println(F(" ms"));
-      anyNewPress = true;
-    } else if (!curState[i] && prevState[i]) {
-      // Falling edge — release
-      Serial.print(F("[RELEASE] "));
-      Serial.print(buttons[i].name);
-      Serial.print(F("  (D"));
-      Serial.print(buttons[i].pin);
-      Serial.print(F(")  @ "));
-      Serial.print(now);
-      Serial.println(F(" ms"));
-    }
-  }
-
-  // Save states for next iteration
-  for (uint8_t i = 0; i < NUM_BUTTONS; i++) {
-    prevState[i] = curState[i];
-  }
-
-  // --- Mirror LEDs to A and B buttons ---
-  digitalWrite(Pins::RED_LED,  curState[4] ? HIGH : LOW);  // A button
-  digitalWrite(Pins::BLUE_LED, curState[5] ? HIGH : LOW);  // B button
-
-  // --- Buzzer: short beep on any new press ---
-  if (anyNewPress) {
-    tone(Pins::BUZZER, 1500);
-    buzzerOffTime = now + 50; // 50ms beep
-  }
-  if (buzzerOffTime && now >= buzzerOffTime) {
-    noTone(Pins::BUZZER);
-    buzzerOffTime = 0;
-  }
-
-  // --- Read mic ---
-  int micVal = analogRead(Pins::MIC);
-
-  // --- Periodic status line ---
-  if (now - lastPrint >= PRINT_INTERVAL) {
-    lastPrint = now;
-
-    Serial.print(F("BTN[ "));
-    for (uint8_t i = 0; i < NUM_BUTTONS; i++) {
-      Serial.print(buttons[i].name);
-      Serial.print(F(":"));
-      Serial.print(curState[i] ? F("ON ") : F("-- "));
-    }
-    Serial.print(F("]  MIC:"));
-    Serial.print(micVal);
-    Serial.print(F("  RED:"));
-    Serial.print(curState[4] ? F("ON") : F("--"));
-    Serial.print(F("  BLU:"));
-    Serial.print(curState[5] ? F("ON") : F("--"));
-    Serial.print(F("  t="));
-    Serial.print(now);
-    Serial.println(F("ms"));
-  }
+  Kernel::dispatch(TASKS, sizeof(TASKS)/sizeof(TASKS[0]));
 }

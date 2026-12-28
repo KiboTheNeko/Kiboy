@@ -7,10 +7,10 @@ static uint8_t frogX, frogY;
 static void frog_init() { frogX=60; frogY=56; }
 
 static void frog_update() {
-  if (Input::pressed(Input::Button::UP) && frogY>0) frogY -= 16;
+  if (Input::pressed(Input::Button::UP) && frogY>=16) frogY -= 16;
   if (Input::pressed(Input::Button::DOWN) && frogY<56) frogY += 16;
-  if (Input::pressed(Input::Button::LEFT) && frogX>0) frogX -= 16;
-  if (Input::pressed(Input::Button::RIGHT) && frogX<112) frogX += 16;
+  if (Input::pressed(Input::Button::LEFT) && frogX>=16) frogX -= 16;
+  if (Input::pressed(Input::Button::RIGHT) && frogX<=104) frogX += 16;
 }
 
 static void frog_draw() {
